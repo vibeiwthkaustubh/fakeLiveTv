@@ -24,6 +24,7 @@ public class PlaylistService {
             new PlaylistItem(8, "VIDEO", "Movie 8", "/media/videos/video8.mp4", 6300, 0),
             new PlaylistItem(9, "VIDEO", "Movie 9", "/media/videos/video9.mp4", 5200, 0),
             new PlaylistItem(10, "VIDEO", "Movie 10", "/media/videos/video10.mp4", 5800, 0)
+
     );
 
     private final List<PlaylistItem> ads = List.of(
@@ -35,6 +36,8 @@ public class PlaylistService {
             new PlaylistItem(106, "AD", "Ad 6", "/media/ads/ad6.mp4", 30, 0),
             new PlaylistItem(107, "AD", "Ad 7", "/media/ads/ad7.mp4", 30, 0)
     );
+
+
 
     public List<PlaylistItem> getPlaylist(boolean withAds) {
         if (!withAds) {
@@ -75,9 +78,16 @@ public class PlaylistService {
         return cycle;
     }
 
+
+
+
     public NowResponse getNow(boolean withAds) {
         // 1. Get the right playlist cycle (with or without ads)
         List<PlaylistItem> playlist = getPlaylist(withAds);
+
+
+
+        //2&3 works together
 
         // 2. Sum all item durations to get the full loop length
         int cycleLength = 0;
@@ -87,8 +97,15 @@ public class PlaylistService {
 
         // 3. Find where we are inside the current loop right now
         long nowMillis = System.currentTimeMillis();
-        double elapsedSeconds = (nowMillis - EPOCH_MILLIS) / 1000.0;
-        double position = elapsedSeconds % cycleLength;
+        double elapsedSeconds = (nowMillis - EPOCH_MILLIS) / 1000.0;  // seconds till my fixed start
+        double position = elapsedSeconds % cycleLength; // gives exact position
+
+
+
+
+
+
+
 
         // 4. Walk through the playlist to find the active item
         for (int i = 0; i < playlist.size(); i++) {
@@ -100,7 +117,7 @@ public class PlaylistService {
                 double offsetSeconds = current.getStartOffsetSeconds() + position;
                 double remainingSeconds = duration - position;
                 // Wrap around to index 0 if we are on the very last item
-                PlaylistItem next = playlist.get((i + 1) % playlist.size());
+                PlaylistItem next = playlist.get((i + 1) % playlist.size()); // gives the exact video to play
 
                 return new NowResponse(current, offsetSeconds, remainingSeconds, next, nowMillis);
             }

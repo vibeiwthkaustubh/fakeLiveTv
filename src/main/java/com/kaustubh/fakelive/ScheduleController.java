@@ -13,6 +13,7 @@ public class ScheduleController {
 
     private final PlaylistService playlistService ;
 
+    // injected the playlist service  here
     public ScheduleController(PlaylistService playlistService) {
         this.playlistService = playlistService;
     }
@@ -25,5 +26,8 @@ public class ScheduleController {
     public NowResponse getNow(@RequestParam boolean ads) {
         return playlistService.getNow(ads);
     }
+
+
+
 
 }
