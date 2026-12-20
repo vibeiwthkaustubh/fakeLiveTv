@@ -1,6 +1,6 @@
 package com.kaustubh.fakelive;
 import java.util.List;
-
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -18,6 +18,9 @@ public class ScheduleController {
         this.playlistService = playlistService;
     }
 
+
+    // This is a new method i just created as an entry point of the http request inside that i called the original
+    // get playlist that i doing all the calculations and reutrning the JSON.
     @GetMapping("/playlist")
     public List<PlaylistItem> getPlaylist(@RequestParam boolean ads) {
         return playlistService.getPlaylist(ads);
@@ -27,7 +30,17 @@ public class ScheduleController {
         return playlistService.getNow(ads);
     }
 
+    @GetMapping("/movies")
+    public List<PlaylistItem> getAllMovies() {
+        return playlistService.getAllMovies();
+    }
 
+    @GetMapping("/movies/{id}/play")
+    public PlaybackPlan getPlaybackPlan(
+            @PathVariable int id,
+            @RequestParam(defaultValue = "true") boolean ads) {
+        return playlistService.getPlaybackPlan(id, ads);
+    }
 
 
 }

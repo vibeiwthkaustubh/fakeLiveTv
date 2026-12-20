@@ -8,7 +8,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
-@RestController // An annotation (a special label for Spring) that tells Spring this class handles web requests and sends data directly back to the browser.
+@RestController // An annotation (a special label for Spring) that tells Spring this class handles web requests
+// and sends data directly back to the browser.
 public class StreamController {
 
     // folder where videos are kept (counted from the project root)

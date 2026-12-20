@@ -3,6 +3,8 @@ package com.kaustubh.fakelive;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service // Spring creates and manages one shared copy of this class for the whole app
 public class PlaylistService {
@@ -101,12 +103,6 @@ public class PlaylistService {
         double position = elapsedSeconds % cycleLength; // gives exact position
 
 
-
-
-
-
-
-
         // 4. Walk through the playlist to find the active item
         for (int i = 0; i < playlist.size(); i++) {
             PlaylistItem current = playlist.get(i);
@@ -127,5 +123,32 @@ public class PlaylistService {
         }
 
         return null;
+    }
+
+    public List<PlaylistItem> getAllMovies() {
+        return videos;
+    }
+
+    public PlaybackPlan getPlaybackPlan(int movieId, boolean withAds) {
+        PlaylistItem movie = videos.stream()
+                .filter(v -> v.getId() == movieId)
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Movie not found: " + movieId));
+
+        if (!withAds || ads.isEmpty()) {
+            return new PlaybackPlan(movie, false, List.of());
+        }
+
+        List<AdBreak> adBreaks = new ArrayList<>();
+        int adIndex = 0;
+
+        for (int t = AD_INTERVAL_SECONDS; t < movie.getDurationSeconds(); t += AD_INTERVAL_SECONDS) {
+            PlaylistItem currentAd = ads.get(adIndex % ads.size());
+            adBreaks.add(new AdBreak(t, currentAd));
+            adIndex++;
+        }
+
+        return new PlaybackPlan(movie, true, adBreaks);
     }
 }
